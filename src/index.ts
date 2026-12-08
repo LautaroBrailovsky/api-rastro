@@ -5,11 +5,24 @@ import listingsRouter from "./routes/listings";
 import offersRouter from "./routes/offers";
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT ?? 3000; // Render pone el puerto en PORT
 
 // 1. Registrar cada petición en la terminal
 app.use((req, _res, next) => {
   console.log(`${req.method} ${req.url}`);
+  next();
+});
+
+// CORS: deja que la web de React llame a la API
+const CORS_ORIGIN = process.env.CORS_ORIGIN ?? "http://localhost:5173";
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", CORS_ORIGIN); // quién
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE"); // qué métodos
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type"); // qué cabeceras
+  if (req.method === "OPTIONS") {
+    res.sendStatus(204); // el navegador pregunta antes: le decimos que sí
+    return;
+  }
   next();
 });
 
